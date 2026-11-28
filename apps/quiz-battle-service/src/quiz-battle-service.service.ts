@@ -326,7 +326,7 @@ export class QuizBattleService {
         allQuestionsAnswered: false,
       };
 
-      const questions = await this.questionService.generateQuestions({
+      let questions = await this.questionService.generateQuestions({
         topic: room.topic,
 
         difficulty: room.difficulty,
@@ -342,10 +342,11 @@ export class QuizBattleService {
 
       if (!questions.length) {
         this.logger.warn('No questions generated for the room');
-        onError?.(
-          'No questions available for the selected topic and difficulty',
-        );
-        return;
+        // onError?.(
+        //   'No questions available for the selected topic and difficulty',
+        // );
+        // return;
+        questions = _Questions;
       }
 
       const session: RoomSession = {

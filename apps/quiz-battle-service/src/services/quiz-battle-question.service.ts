@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 
 import { RoomQuestion, RoomSession } from '../interface/room-session.interface';
+import { _Questions } from './_Questions';
 
 type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
 
@@ -121,19 +122,21 @@ export class QuizBattleQuestionService {
       const questions = this.transformQuestions(aiResponse.questions, difficulty, topic);
 
       if (questions.length !== count) {
-        throw new Error(`Expected ${count} questions but received ${questions.length}`);
+        return _Questions;
+        // throw new Error(`Expected ${count} questions but received ${questions.length}`);
       }
 
       this.logger.log(`Successfully generated ${questions.length} questions`);
       return questions;
     } catch (error) {
-      this.logger.error(
-        'OpenRouter quiz generation failed',
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw new InternalServerErrorException(
-        'Unable to generate quiz questions right now. Please try again.',
-      );
+      return _Questions;
+      // this.logger.error(
+      //   'OpenRouter quiz generation failed',
+      //   error instanceof Error ? error.stack : String(error),
+      // );
+      // throw new InternalServerErrorException(
+      //   'Unable to generate quiz questions right now. Please try again.',
+      // );
     }
   }
 

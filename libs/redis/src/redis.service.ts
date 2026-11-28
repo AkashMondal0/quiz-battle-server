@@ -1,10 +1,16 @@
+
 import { ConfigService } from '@app/config';
-import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
 
 import Redis from 'ioredis';
 
 @Injectable()
-export class RedisService implements OnModuleDestroy {
+export class RedisService implements OnModuleInit, OnModuleDestroy {
   readonly client: Redis;
   private readonly logger = new Logger(RedisService.name);
 
@@ -19,9 +25,9 @@ export class RedisService implements OnModuleDestroy {
   }
 
   async onModuleInit() {
-    await this.client.config('SET', 'notify-keyspace-events', 'Ex');
+    await this.client.ping();
 
-    this.logger.log('Redis key expiration notifications enabled');
+    this.logger.log('Valkey connection established');
   }
 
   async onModuleDestroy() {
@@ -31,30 +37,29 @@ export class RedisService implements OnModuleDestroy {
   async get<T>(key: string): Promise<T | null> {
     const value = await this.client.get(key);
 
-    if (!value) {
+    if (value === null) {
       return null;
     }
 
-    return JSON.parse(value);
+    return JSON.parse(value) as T;
   }
 
-  async set(key: string, value: unknown, ttl?: number) {
+  async set(key: string, value: unknown, ttl?: number): Promise<void> {
     const data = JSON.stringify(value);
 
-    if (ttl) {
+    if (ttl !== undefined && ttl > 0) {
       await this.client.set(key, data, 'EX', ttl);
-
       return;
     }
 
     await this.client.set(key, data);
   }
 
-  async delete(key: string) {
+  async delete(key: string): Promise<void> {
     await this.client.del(key);
   }
 
-  async exists(key: string) {
-    return this.client.exists(key);
+  async exists(key: string): Promise<boolean> {
+    return (await this.client.exists(key)) === 1;
   }
 }
